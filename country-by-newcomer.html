@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guadalajara, By Newcomer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink: #14180F;
+    --ink-2: #1B2015;
+    --parchment: #ECE3CB;
+    --parchment-2: #E4D9B8;
+    --parchment-dim: #B9AF8E;
+    --gold: #B98B2E;
+    --pin: #8B3A3A;
+    --line: #2B3020;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:
+      repeating-linear-gradient(45deg, rgba(0,0,0,0.08) 0 2px, transparent 2px 6px),
+      var(--ink);
+    color:var(--parchment);
+    font-family:'IBM Plex Sans', sans-serif;
+    min-height:100vh;
+    padding:40px 20px 100px;
+  }
+  .wrap{ max-width:920px; margin:0 auto; }
+
+  header{ margin-bottom:34px; }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.14em;
+    text-transform:uppercase; color:var(--gold); margin:0 0 10px;
+  }
+  h1{
+    font-family:'Fraunces', serif; font-weight:500; font-size:clamp(30px,5vw,44px);
+    line-height:1.1; margin:0 0 14px;
+  }
+  h1 em{ font-style:italic; color:var(--gold); }
+  .prompt-banner{
+    border:1px dashed var(--parchment-dim);
+    border-radius:2px;
+    padding:16px 20px;
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-size:17px;
+    color:var(--parchment-2);
+    max-width:60ch;
+  }
+
+  .tabs{
+    display:flex; gap:8px; flex-wrap:wrap; margin:30px 0 28px;
+  }
+  .tab{
+    background:transparent; border:1px solid var(--line); color:var(--parchment-dim);
+    font-family:'IBM Plex Mono', monospace; font-size:12px; padding:9px 14px;
+    border-radius:100px; cursor:pointer; transition:border-color .18s ease, color .18s ease;
+  }
+  .tab:hover{ border-color:var(--gold); color:var(--parchment); }
+  .tab.active{ border-color:var(--gold); color:var(--ink); background:var(--gold); }
+
+  .board{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));
+    gap:26px;
+    margin-bottom:40px;
+  }
+
+  .card{
+    background:var(--parchment);
+    color:var(--ink);
+    border-radius:2px;
+    padding:22px 20px 20px;
+    position:relative;
+    box-shadow:0 10px 24px rgba(0,0,0,0.35);
+    font-family:'IBM Plex Sans', sans-serif;
+  }
+  .card:nth-child(3n+1){ transform:rotate(-0.6deg); }
+  .card:nth-child(3n+2){ transform:rotate(0.5deg); }
+  .card:nth-child(3n){ transform:rotate(-0.3deg); }
+  .card::before{
+    content:'';
+    position:absolute; top:-10px; left:50%; transform:translateX(-50%);
+    width:14px; height:14px; border-radius:50%;
+    background:var(--pin);
+    box-shadow:0 3px 4px rgba(0,0,0,0.4);
+  }
+  .card-cat{
+    font-family:'IBM Plex Mono', monospace; font-size:10px; letter-spacing:0.08em;
+    text-transform:uppercase; color:var(--gold); margin:0 0 10px;
+  }
+  .card-problem{
+    font-family:'Fraunces', serif; font-weight:500; font-size:17px; line-height:1.35;
+    margin:0 0 12px;
+  }
+  .card-solution{
+    font-size:14px; line-height:1.6; color:#2C2A1E; margin:0 0 10px;
+  }
+  .card-caveat{
+    font-size:13px; line-height:1.5; color:#5A5540;
+    border-left:2px solid var(--gold); padding-left:10px; margin:0 0 16px;
+  }
+  .card-meta{
+    font-family:'Caveat', cursive; font-size:18px; color:#5A5540;
+    border-top:1px dashed var(--parchment-dim); padding-top:10px;
+  }
+
+  .empty{
+    color:var(--parchment-dim); font-family:'IBM Plex Mono', monospace; font-size:13px;
+    padding:40px 0; text-align:center;
+  }
+
+  .fab{
+    position:fixed; bottom:26px; right:26px;
+    background:var(--gold); color:var(--ink); border:none;
+    font-family:'IBM Plex Mono', monospace; font-weight:500; font-size:13px;
+    letter-spacing:0.03em; padding:15px 22px; border-radius:100px; cursor:pointer;
+    box-shadow:0 8px 20px rgba(0,0,0,0.4);
+    transition:opacity .18s ease;
+  }
+  .fab:hover{ opacity:0.88; }
+
+  .overlay{
+    position:fixed; inset:0; background:rgba(10,12,7,0.72);
+    display:flex; align-items:flex-end; justify-content:center;
+    z-index:20;
+  }
+  .overlay.hidden{ display:none; }
+  @media (min-width:640px){
+    .overlay{ align-items:center; }
+  }
+
+  .sheet{
+    background:var(--ink-2); border:1px solid var(--line); border-radius:6px 6px 0 0;
+    width:100%; max-width:520px; max-height:88vh; overflow-y:auto;
+    padding:28px 24px 24px;
+  }
+  @media (min-width:640px){ .sheet{ border-radius:6px; } }
+
+  .sheet h2{
+    font-family:'Fraunces', serif; font-weight:500; font-size:22px; margin:0 0 6px;
+  }
+  .sheet .sub{ color:var(--parchment-dim); font-size:13px; margin:0 0 22px; }
+
+  label{
+    display:block; font-family:'IBM Plex Mono', monospace; font-size:10.5px;
+    letter-spacing:0.08em; text-transform:uppercase; color:var(--gold); margin:0 0 6px;
+  }
+  .field{ margin-bottom:16px; }
+  select, input[type=text], textarea{
+    width:100%; background:var(--ink); border:1px solid var(--line); color:var(--parchment);
+    font-family:'IBM Plex Sans', sans-serif; font-size:14px; padding:11px 12px;
+    border-radius:2px; resize:vertical;
+  }
+  textarea{ min-height:64px; }
+  select:focus, input:focus, textarea:focus{ outline:1px solid var(--gold); border-color:var(--gold); }
+
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+  .sheet-actions{ display:flex; gap:10px; margin-top:22px; }
+  .primary-btn{
+    background:var(--gold); color:var(--ink); border:none;
+    font-family:'IBM Plex Mono', monospace; font-weight:500; font-size:13px;
+    letter-spacing:0.03em; text-transform:uppercase; padding:13px 20px;
+    border-radius:2px; cursor:pointer;
+  }
+  .primary-btn:disabled{ opacity:0.5; cursor:default; }
+  .ghost-btn{
+    background:transparent; border:1px solid var(--line); color:var(--parchment-dim);
+    font-family:'IBM Plex Mono', monospace; font-size:13px; padding:13px 18px;
+    border-radius:2px; cursor:pointer;
+  }
+  .ghost-btn:hover{ color:var(--parchment); border-color:var(--gold); }
+
+  .note{
+    font-family:'IBM Plex Mono', monospace; font-size:11px; color:var(--parchment-dim);
+    margin-top:26px; line-height:1.7; max-width:60ch;
+  }
+
+  .loading{ color:var(--parchment-dim); font-family:'IBM Plex Mono', monospace; font-size:13px; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Guadalajara, By Newcomer</p>
+    <h1>What we wish someone <em>had told us</em>.</h1>
+    <div class="prompt-banner">"What did you wish someone had told you in your first month?"</div>
+  </header>
+
+  <div class="tabs" id="tabs"></div>
+  <div id="board" class="board"></div>
+</div>
+
+<button class="fab" id="openForm">+ Add your story</button>
+
+<div class="overlay hidden" id="overlay">
+  <div class="sheet">
+    <h2>Something you figured out</h2>
+    <p class="sub">Specific beats polished. Name the place, the person, the exact thing that worked.</p>
+
+    <div class="field">
+      <label>Category</label>
+      <select id="f-category">
+        <option value="paperwork">Paperwork &amp; bureaucracy</option>
+        <option value="finding">Finding the thing from home</option>
+        <option value="logistics">First month logistics</option>
+        <option value="landmines">Small emotional landmines</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>The problem</label>
+      <textarea id="f-problem" placeholder="I needed a document notarized and had no idea where to start"></textarea>
+    </div>
+
+    <div class="field">
+      <label>What worked</label>
+      <textarea id="f-solution" placeholder="Specific — name it, address it, say what to bring"></textarea>
+    </div>
+
+    <div class="field">
+      <label>One honest caveat</label>
+      <input type="text" id="f-caveat" placeholder="Go early, lines get long by 11am">
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label>Your first name</label>
+        <input type="text" id="f-name" placeholder="Priya">
+      </div>
+      <div class="field">
+        <label>How long you'd been here</label>
+        <input type="text" id="f-timehere" placeholder="3 weeks in">
+      </div>
+    </div>
+
+    <div class="sheet-actions">
+      <button class="primary-btn" id="submitEntry">Pin it to the board</button>
+      <button class="ghost-btn" id="closeForm">Cancel</button>
+    </div>
+
+    <p class="note">This board is shared — anything pinned here is visible to everyone who opens it, not just you.</p>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'gdl-newcomer-entries';
+const categoryLabels = {
+  paperwork: 'Paperwork & bureaucracy',
+  finding: 'Finding the thing from home',
+  logistics: 'First month logistics',
+  landmines: 'Small emotional landmines'
+};
+
+const seedEntries = [
+  {
+    id: 'seed-1', category:'paperwork',
+    problem:"I needed my documents notarized and didn't know where a foreigner even starts.",
+    solution:"A notaría (notary public office) can handle it — look for one near your colonia's civil registry. Bring your passport, an official Spanish translation if your document isn't in Spanish, and photocopies of everything.",
+    caveat:"Call ahead — not all notarías handle foreign documents, and translations sometimes need to be done by a certified perito traductor first.",
+    name:'Starter entry', timeHere:'first weeks', ts:0
+  },
+  {
+    id: 'seed-2', category:'finding',
+    problem:"Couldn't find the specific spices I cook with daily.",
+    solution:"Indian and South Asian grocery stores exist in Guadalajara in small pockets — ask in expat or relocation groups for the current one, since these shops move and change hands more than you'd expect.",
+    caveat:"Stock up when you find a good one — inventory isn't always consistent.",
+    name:'Starter entry', timeHere:'first month', ts:0
+  },
+  {
+    id: 'seed-3', category:'logistics',
+    problem:"Needed a Mexican phone number before I had a permanent address.",
+    solution:"Prepaid SIMs from convenience stores (OXXO) work without a fixed address — top up online or at the store. Switch to a plan once you're settled.",
+    caveat:"Keep the prepaid number active a little longer than you think — it's tied to a lot of early signups.",
+    name:'Starter entry', timeHere:'first two weeks', ts:0
+  },
+  {
+    id: 'seed-4', category:'landmines',
+    problem:"Nobody warned me how much small talk precedes anything transactional here.",
+    solution:"Lead with a greeting and a beat of warmth before the ask, even in emails and at counters. It's not inefficiency — it's how trust gets built.",
+    caveat:"It feels slow at first. It stops feeling slow once you stop rushing it.",
+    name:'Starter entry', timeHere:'first two months', ts:0
+  }
+];
+
+let entries = [];
+let activeCategory = 'all';
+
+function renderTabs(){
+  const tabs = document.getElementById('tabs');
+  const cats = [['all','All stories'], ...Object.entries(categoryLabels)];
+  tabs.innerHTML = cats.map(([key,label]) =>
+    `<button class="tab ${key===activeCategory?'active':''}" data-cat="${key}">${label}</button>`
+  ).join('');
+  tabs.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeCategory = btn.dataset.cat;
+      renderTabs();
+      renderBoard();
+    });
+  });
+}
+
+function renderBoard(){
+  const board = document.getElementById('board');
+  const filtered = activeCategory === 'all'
+    ? entries
+    : entries.filter(e => e.category === activeCategory);
+
+  if(filtered.length === 0){
+    board.innerHTML = `<div class="empty">Nothing pinned here yet. Be the first.</div>`;
+    return;
+  }
+
+  board.innerHTML = filtered.map(e => `
+    <div class="card">
+      <p class="card-cat">${categoryLabels[e.category] || e.category}</p>
+      <p class="card-problem">${escapeHtml(e.problem)}</p>
+      <p class="card-solution">${escapeHtml(e.solution)}</p>
+      ${e.caveat ? `<p class="card-caveat">${escapeHtml(e.caveat)}</p>` : ''}
+      <p class="card-meta">— ${escapeHtml(e.name || 'Anonymous')}, ${escapeHtml(e.timeHere || 'time unknown')}</p>
+    </div>
+  `).join('');
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str || '';
+  return div.innerHTML;
+}
+
+async function loadEntries(){
+  document.getElementById('board').innerHTML = `<div class="loading">Loading the board…</div>`;
+  try{
+    const result = await window.storage.get(STORAGE_KEY, true);
+    entries = result && result.value ? JSON.parse(result.value) : [];
+    if(entries.length === 0){
+      entries = seedEntries;
+      await window.storage.set(STORAGE_KEY, JSON.stringify(entries), true);
+    }
+  }catch(err){
+    entries = seedEntries;
+  }
+  renderTabs();
+  renderBoard();
+}
+
+async function saveEntries(){
+  try{
+    const result = await window.storage.set(STORAGE_KEY, JSON.stringify(entries), true);
+    if(!result){ console.error('Storage save returned null'); }
+  }catch(err){
+    console.error('Storage error:', err);
+  }
+}
+
+document.getElementById('openForm').addEventListener('click', () => {
+  document.getElementById('overlay').classList.remove('hidden');
+});
+document.getElementById('closeForm').addEventListener('click', () => {
+  document.getElementById('overlay').classList.add('hidden');
+});
+document.getElementById('overlay').addEventListener('click', (e) => {
+  if(e.target.id === 'overlay') document.getElementById('overlay').classList.add('hidden');
+});
+
+document.getElementById('submitEntry').addEventListener('click', async () => {
+  const problem = document.getElementById('f-problem').value.trim();
+  const solution = document.getElementById('f-solution').value.trim();
+  if(!problem || !solution){
+    alert('At least the problem and what worked are needed — the rest is optional.');
+    return;
+  }
+  const btn = document.getElementById('submitEntry');
+  btn.disabled = true;
+  btn.textContent = 'Pinning…';
+
+  const entry = {
+    id: 'e-' + Date.now() + '-' + Math.random().toString(36).slice(2,7),
+    category: document.getElementById('f-category').value,
+    problem,
+    solution,
+    caveat: document.getElementById('f-caveat').value.trim(),
+    name: document.getElementById('f-name').value.trim() || 'Anonymous',
+    timeHere: document.getElementById('f-timehere').value.trim() || 'time unknown',
+    ts: Date.now()
+  };
+
+  entries = [entry, ...entries];
+  await saveEntries();
+  renderBoard();
+
+  ['f-problem','f-solution','f-caveat','f-name','f-timehere'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  btn.disabled = false;
+  btn.textContent = 'Pin it to the board';
+  document.getElementById('overlay').classList.add('hidden');
+});
+
+loadEntries();
+</script>
+
+</body>
+</html>
